@@ -1,28 +1,7 @@
-http://localhost {
-    redir https://localhost{uri} permanent
-}
-
 https://localhost {
     encode zstd gzip
-    reverse_proxy bankcards-app:8443/bankcards
-    tls /etc/caddy/certs/jaxrs.keystore {
-        cert_file /etc/caddy/certs/jaxrs.keystore
-        key_file /etc/caddy/certs/jaxrs.keystore
-        key_password changeit
-    }
-    log {
-        output stdout
-        format console
-    }
-}
-
-https://localhost:9990 {
-    reverse_proxy localhost:9990
-    tls /etc/caddy/certs/jaxrs.keystore {
-        cert_file /etc/caddy/certs/jaxrs.keystore
-        key_file /etc/caddy/certs/jaxrs.keystore
-        key_password changeit
-    }
+    reverse_proxy bankcards-app:8080
+    tls /etc/caddy/certs/bank.crt /etc/caddy/certs/bank.key
     log {
         output stdout
         format console

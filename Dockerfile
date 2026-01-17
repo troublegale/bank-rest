@@ -17,8 +17,8 @@ RUN /opt/jboss/wildfly/bin/add-user.sh -u wildfly -p wildfly! --silent
 
 COPY standalone.xml /opt/jboss/wildfly/standalone/configuration/
 COPY --from=build /tmp/bankcards.war /opt/jboss/wildfly/standalone/deployments/bankcards.war
-COPY bank.keystore /opt/jboss/wildfly/standalone/configuration/
-COPY truststore.jks /opt/jboss/wildfly/standalone/configuration/
+COPY certs/bank.keystore /opt/jboss/wildfly/standalone/configuration/
+COPY certs/truststore.jks /opt/jboss/wildfly/standalone/configuration/
 
 RUN chown jboss:jboss \
     /opt/jboss/wildfly/standalone/configuration/bank.keystore \
@@ -26,9 +26,6 @@ RUN chown jboss:jboss \
     /opt/jboss/wildfly/standalone/deployments/bankcards.war
 
 USER jboss
-
-EXPOSE 443
-EXPOSE 8443
 
 ENTRYPOINT exec /opt/jboss/wildfly/bin/standalone.sh -b 0.0.0.0 -bmanagement 0.0.0.0 \
   -Djavax.net.ssl.trustStore=/opt/jboss/wildfly/standalone/configuration/truststore.jks \
