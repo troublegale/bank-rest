@@ -1,7 +1,10 @@
+import org.springframework.boot.gradle.tasks.bundling.BootWar
+
 plugins {
     java
     id("org.springframework.boot") version "3.5.6"
     id("io.spring.dependency-management") version "1.1.7"
+    war
 }
 
 group = "com.example"
@@ -19,10 +22,22 @@ repositories {
 }
 
 dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("org.springframework.boot:spring-boot-starter-security")
-    implementation("org.springframework.boot:spring-boot-starter-validation")
-    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa") {
+        exclude(group = "org.springframework.boot", module = "spring-boot-starter-logback")
+        exclude(group = "ch.qos.logback", module = "logback-classic")
+    }
+    implementation("org.springframework.boot:spring-boot-starter-security") {
+        exclude(group = "org.springframework.boot", module = "spring-boot-starter-logback")
+        exclude(group = "ch.qos.logback", module = "logback-classic")
+    }
+    implementation("org.springframework.boot:spring-boot-starter-validation") {
+        exclude(group = "org.springframework.boot", module = "spring-boot-starter-logback")
+        exclude(group = "ch.qos.logback", module = "logback-classic")
+    }
+    implementation("org.springframework.boot:spring-boot-starter-web") {
+        exclude(group = "org.springframework.boot", module = "spring-boot-starter-logback")
+        exclude(group = "ch.qos.logback", module = "logback-classic")
+    }
 
     implementation("org.liquibase:liquibase-core")
 
@@ -39,6 +54,14 @@ dependencies {
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.security:spring-security-test")
+
+    providedRuntime("org.springframework.boot:spring-boot-starter-tomcat")
+    providedRuntime("jakarta.servlet:jakarta.servlet-api")
+    providedRuntime("org.jboss.logging:jboss-logging")
+}
+
+tasks.withType<BootWar> {
+    mainClass.set("com.example.BankcardsApplication")
 }
 
 tasks.test {
