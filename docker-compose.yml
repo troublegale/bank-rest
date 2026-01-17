@@ -2,6 +2,7 @@ volumes:
   postgresql-data:
   caddy_data:
   caddy_config:
+  certs:
 
 services:
   bankcards-app:
@@ -15,6 +16,8 @@ services:
     container_name: bankcards-app
     networks:
       - backend
+    volumes:
+      - certs:/opt/jboss/wildfly/standalone/configuration/
 
   bankcards-db:
     image: postgres:17-alpine
@@ -44,6 +47,7 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile
       - caddy_data:/data
       - caddy_config:/config
+      - certs:/etc/caddy/certs
     depends_on:
       - bankcards-app
     networks:

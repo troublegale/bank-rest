@@ -4,8 +4,25 @@ http://localhost {
 
 https://localhost {
     encode zstd gzip
-    reverse_proxy bankcards-app:8080
-    tls internal
+    reverse_proxy bankcards-app:8443/bankcards
+    tls /etc/caddy/certs/jaxrs.keystore {
+        cert_file /etc/caddy/certs/jaxrs.keystore
+        key_file /etc/caddy/certs/jaxrs.keystore
+        key_password changeit
+    }
+    log {
+        output stdout
+        format console
+    }
+}
+
+https://localhost:9990 {
+    reverse_proxy localhost:9990
+    tls /etc/caddy/certs/jaxrs.keystore {
+        cert_file /etc/caddy/certs/jaxrs.keystore
+        key_file /etc/caddy/certs/jaxrs.keystore
+        key_password changeit
+    }
     log {
         output stdout
         format console
