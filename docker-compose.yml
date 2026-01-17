@@ -27,6 +27,12 @@ services:
       - postgresql-data:/var/lib/postgresql/data
     networks:
       - backend
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "${PGUSER}" ]
+      interval: 30s
+      retries: 3
+      start_period: 10s
+      timeout: 10s
 
   caddy:
     image: caddy:2.10.2-alpine
