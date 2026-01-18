@@ -58,6 +58,7 @@ dependencies {
     providedRuntime("org.springframework.boot:spring-boot-starter-tomcat")
     providedRuntime("jakarta.servlet:jakarta.servlet-api")
     providedRuntime("org.jboss.logging:jboss-logging")
+    providedRuntime("jakarta.transaction:jakarta.transaction-api")
 }
 
 tasks.withType<BootWar> {
