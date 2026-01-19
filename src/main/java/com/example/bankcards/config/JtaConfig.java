@@ -18,7 +18,7 @@ public class JtaConfig {
     }
 
     @Bean
-    public JtaTransactionManager jtaTransactionManager(UserTransaction ut) throws NamingException {
+    public JtaTransactionManager transactionManager(UserTransaction ut) throws NamingException {
         TransactionManager tm = (TransactionManager) new InitialContext().lookup("java:jboss/TransactionManager");
         return new JtaTransactionManager(ut, tm);
     }

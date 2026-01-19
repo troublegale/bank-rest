@@ -39,7 +39,8 @@ dependencies {
         exclude(group = "ch.qos.logback", module = "logback-classic")
     }
 
-    implementation("org.liquibase:liquibase-core")
+    implementation("org.flywaydb:flyway-core")
+    implementation("org.flywaydb:flyway-database-postgresql")
 
     implementation("io.jsonwebtoken:jjwt-api:0.13.0")
     runtimeOnly("io.jsonwebtoken:jjwt-impl:0.13.0")
