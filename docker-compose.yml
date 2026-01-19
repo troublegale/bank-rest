@@ -10,6 +10,8 @@ services:
       - .env
     expose:
       - 8080
+    ports:
+      - "9990:9990"
     depends_on:
       - bankcards-db
     container_name: bankcards-app
@@ -38,12 +40,12 @@ services:
     image: caddy:2.10.2-alpine
     container_name: caddy
     ports:
-      - "80:80"
       - "8443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile
       - caddy_data:/data
       - caddy_config:/config
+      - ./certs:/etc/caddy/certs
     depends_on:
       - bankcards-app
     networks:

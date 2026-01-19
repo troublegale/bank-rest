@@ -19,9 +19,9 @@ spring:
     hibernate:
       ddl-auto: none
     open-in-view: false
-  liquibase:
+  flyway:
     enabled: true
-    change-log: classpath:db/migration/changelog-root.yml
+    locations: classpath:db/migration
   jackson:
     deserialization:
       fail-on-unknown-properties: true
