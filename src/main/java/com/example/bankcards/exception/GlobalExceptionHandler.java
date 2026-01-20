@@ -76,7 +76,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(NoHandlerFoundException.class)
-    public ResponseEntity<AppError> handleNoHandlerFoundException(NoHandlerFoundException ex) {
+    public ResponseEntity<AppError> handleNoHandlerFoundException() {
         String message = "Endpoint not found";
         AppError error = new AppError(404, List.of(message), new Date());
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
