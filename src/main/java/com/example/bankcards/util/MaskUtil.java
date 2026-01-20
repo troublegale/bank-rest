@@ -34,4 +34,11 @@ public class MaskUtil {
         return token == null ? "<null>" : maskToken(token.toString());
     }
 
+    public static String last4FromNumber(String number) {
+        if (number == null) return null;
+        String n = number.replaceAll("\\s+", "");
+        if (n.length() < 4) return "****";
+        return n.substring(n.length() - 4);
+    }
+
 }
