@@ -586,11 +586,7 @@ public class CardController {
             )
     })
     public TotalBalanceResponse getTotalBalance(Authentication authentication) {
-        List<BalanceResponse> balances = cardService.getCardBalances(authentication);
-        BigDecimal totalBalance = balances.stream()
-                .map(BalanceResponse::balance)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        return new TotalBalanceResponse(balances, totalBalance);
+        return cardService.getTotalBalance(authentication);
     }
 
     @PostMapping(value = "/transfer", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)

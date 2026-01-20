@@ -2,6 +2,7 @@ package com.example.bankcards.service;
 
 import com.example.bankcards.dto.BalanceResponse;
 import com.example.bankcards.dto.CardRequest;
+import com.example.bankcards.dto.TotalBalanceResponse;
 import com.example.bankcards.dto.TransferRequest;
 import com.example.bankcards.entity.Card;
 import com.example.bankcards.entity.CardStatus;
@@ -20,6 +21,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 @Service
@@ -213,8 +215,7 @@ public class CardService {
         return new BalanceResponse(maskedNumber(card), card.getBalance());
     }
 
-    @Transactional
-    public List<BalanceResponse> getCardBalances(Authentication authentication) {
+    private List<BalanceResponse> getCardBalances(Authentication authentication) {
         String email = authenticationName(authentication);
         log.debugf("card.balance.getTotal attempt user=%s", MaskUtil.maskEmail(email));
 
@@ -229,6 +230,15 @@ public class CardService {
         List<BalanceResponse> balances = new ArrayList<>();
         cards.forEach(card -> balances.add(new BalanceResponse(maskedNumber(card), card.getBalance())));
         return balances;
+    }
+
+    @Transactional
+    public TotalBalanceResponse getTotalBalance(Authentication authentication) {
+        List<BalanceResponse> balances = getCardBalances(authentication);
+        BigDecimal totalBalance = balances.stream()
+                .map(BalanceResponse::balance)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new TotalBalanceResponse(balances, totalBalance);
     }
 
     @Transactional
