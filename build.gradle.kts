@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "com.example"
-version = "0.0.1-SNAPSHOT"
+version = "1.0.0"
 description = "Bank REST Test Assignment"
 
 java {
@@ -21,28 +21,19 @@ repositories {
     mavenCentral()
 }
 
-dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-data-jpa") {
-        exclude(group = "org.springframework.boot", module = "spring-boot-starter-logback")
-        exclude(group = "ch.qos.logback", module = "logback-classic")
-    }
-    implementation("org.springframework.boot:spring-boot-starter-security") {
-        exclude(group = "org.springframework.boot", module = "spring-boot-starter-logback")
-        exclude(group = "ch.qos.logback", module = "logback-classic")
-    }
-    implementation("org.springframework.boot:spring-boot-starter-validation") {
-        exclude(group = "org.springframework.boot", module = "spring-boot-starter-logback")
-        exclude(group = "ch.qos.logback", module = "logback-classic")
-    }
-    implementation("org.springframework.boot:spring-boot-starter-web") {
-        exclude(group = "org.springframework.boot", module = "spring-boot-starter-logback")
-        exclude(group = "ch.qos.logback", module = "logback-classic")
-    }
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.15") {
-        exclude(group = "org.springframework.boot", module = "spring-boot-starter-logback")
-        exclude(group = "ch.qos.logback", module = "logback-classic")
-    }
+configurations.configureEach {
+    exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
+    exclude(group = "ch.qos.logback", module = "logback-classic")
+    exclude(group = "ch.qos.logback", module = "logback-core")
+}
 
+dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-web")
+
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.15")
 
     implementation("org.flywaydb:flyway-core")
     implementation("org.flywaydb:flyway-database-postgresql")
@@ -63,8 +54,9 @@ dependencies {
 
     providedRuntime("org.springframework.boot:spring-boot-starter-tomcat")
     providedRuntime("jakarta.servlet:jakarta.servlet-api")
-    providedRuntime("org.jboss.logging:jboss-logging")
     providedRuntime("jakarta.transaction:jakarta.transaction-api")
+
+    compileOnly("org.jboss.logging:jboss-logging")
 }
 
 tasks.withType<BootWar> {
