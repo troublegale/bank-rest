@@ -12,6 +12,8 @@ public interface CardRepository extends JpaRepository<Card, Long>, JpaSpecificat
 
     boolean existsByNumber(String number);
 
+    boolean existsByNumberAndIdNot(String number, Long id);
+
     Collection<Card> findCardsByUser_Email(String email);
 
 }
