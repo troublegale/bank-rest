@@ -39,10 +39,6 @@ public class ModelDTOConverter {
         );
     }
 
-    public static List<CardResponse> toCardResponseList(List<Card> cards) {
-        return cards.stream().map(ModelDTOConverter::convert).toList();
-    }
-
     public static Card convert(CardRequest cardRequest) {
         return Card.builder()
                 .number(cardRequest.number())
