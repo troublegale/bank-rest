@@ -1,9 +1,16 @@
 FROM gradle:8-jdk17 AS build
 WORKDIR /home/gradle/project
 
-COPY . .
+ENV GRADLE_USER_HOME=/home/gradle/.gradle
 
-RUN gradle --no-daemon war
+COPY settings.gradle.kts build.gradle.kts gradle.properties ./
+COPY gradle ./gradle
+
+RUN --mount=type=cache,target=/home/gradle/.gradle gradle --no-daemon help
+
+COPY src ./src
+
+RUN --mount=type=cache,target=/home/gradle/.gradle gradle --no-daemon -x test war
 
 RUN bash -lc 'WAR="$(ls -1 build/libs/*.war | head -n 1)"; cp "$WAR" /tmp/bankcards.war'
 
@@ -12,7 +19,6 @@ RUN bash -lc 'WAR="$(ls -1 build/libs/*.war | head -n 1)"; cp "$WAR" /tmp/bankca
 FROM quay.io/wildfly/wildfly
 
 USER root
-
 RUN /opt/jboss/wildfly/bin/add-user.sh -u wildfly -p wildfly! --silent
 
 COPY standalone.xml /opt/jboss/wildfly/standalone/configuration/
