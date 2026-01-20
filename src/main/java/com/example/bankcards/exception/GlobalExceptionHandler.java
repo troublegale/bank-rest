@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -75,7 +76,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(NoHandlerFoundException.class)
-    public ResponseEntity<AppError> handleNoHandlerFoundException(NoHandlerFoundException ex) {
+    public ResponseEntity<AppError> handleNoHandlerFoundException() {
         String message = "Endpoint not found";
         AppError error = new AppError(404, List.of(message), new Date());
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
@@ -114,6 +115,13 @@ public class GlobalExceptionHandler {
         String message = ex.getMessage();
         AppError error = new AppError(409, List.of(message), new Date());
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<AppError> handleAuthenticationException(AuthenticationException ex) {
+        String message = ex.getMessage();
+        AppError error = new AppError(401, List.of(message), new Date());
+        return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
     }
 
 }

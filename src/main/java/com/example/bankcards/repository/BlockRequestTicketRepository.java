@@ -10,6 +10,6 @@ import org.springframework.stereotype.Repository;
 public interface BlockRequestTicketRepository extends JpaRepository<BlockRequestTicket, Long>,
         JpaSpecificationExecutor<BlockRequestTicket> {
 
-
     boolean existsByCard(Card card);
+
 }
