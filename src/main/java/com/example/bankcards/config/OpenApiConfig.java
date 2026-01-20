@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Configuration;
                 version = "1.0.0",
                 description = """
                         API specification for a bank cards web service.
-
+                        
                         Features:
                         - Bank cards CRUD with filters & pagination
                         - Card operations (activating, blocking, transfers)

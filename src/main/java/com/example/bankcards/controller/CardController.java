@@ -39,7 +39,8 @@ public class CardController {
     public record TransferResponse(
             @Schema(implementation = BalanceResponse.class) BalanceResponse fromCard,
             @Schema(implementation = BalanceResponse.class) BalanceResponse toCard
-    ) {}
+    ) {
+    }
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(
