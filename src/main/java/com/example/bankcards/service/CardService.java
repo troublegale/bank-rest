@@ -252,24 +252,7 @@ public class CardService {
         Card fromCard = findById(fromId);
         Card toCard = findById(toId);
 
-        boolean ownsFrom = fromCard.getUser().getEmail().equals(email);
-        boolean ownsTo = toCard.getUser().getEmail().equals(email);
-        if (!ownsFrom || !ownsTo) {
-            log.warnf("card.transfer denied user=%s ownsFrom=%s ownsTo=%s fromId=%d toId=%d",
-                    MaskUtil.maskEmail(email), ownsFrom, ownsTo, fromId, toId);
-            throw new AccessDeniedException("Transfers are allowed only between owned cards.");
-        }
-
-        if (fromCard.getStatus() != CardStatus.ACTIVE || toCard.getStatus() != CardStatus.ACTIVE) {
-            log.warnf("card.transfer failed: inactive card(s) user=%s fromId=%d(%s) toId=%d(%s)",
-                    MaskUtil.maskEmail(email), fromId, fromCard.getStatus(), toId, toCard.getStatus());
-            throw new TransferException("One or both cards are not active.");
-        }
-
-        if (fromCard.getBalance().compareTo(request.amount()) < 0) {
-            log.warnf("card.transfer failed: insufficient balance user=%s fromId=%d", MaskUtil.maskEmail(email), fromId);
-            throw new TransferException("Insufficient balance.");
-        }
+        performTransferChecks(email, fromCard, toCard, request.amount());
 
         fromCard.setBalance(fromCard.getBalance().subtract(request.amount()));
         toCard.setBalance(toCard.getBalance().add(request.amount()));
@@ -286,6 +269,29 @@ public class CardService {
                 toId, safeLast4(toCard));
 
         return Map.of("fromCard", from, "toCard", to);
+    }
+
+    private void performTransferChecks(String email, Card fromCard, Card toCard, BigDecimal amount) {
+        Long fromId = fromCard.getId();
+        Long toId = toCard.getId();
+        boolean ownsFrom = fromCard.getUser().getEmail().equals(email);
+        boolean ownsTo = toCard.getUser().getEmail().equals(email);
+        if (!ownsFrom || !ownsTo) {
+            log.warnf("card.transfer denied user=%s ownsFrom=%s ownsTo=%s fromId=%d toId=%d",
+                    MaskUtil.maskEmail(email), ownsFrom, ownsTo, fromId, toId);
+            throw new AccessDeniedException("Transfers are allowed only between owned cards.");
+        }
+
+        if (fromCard.getStatus() != CardStatus.ACTIVE || toCard.getStatus() != CardStatus.ACTIVE) {
+            log.warnf("card.transfer failed: inactive card(s) user=%s fromId=%d(%s) toId=%d(%s)",
+                    MaskUtil.maskEmail(email), fromId, fromCard.getStatus(), toId, toCard.getStatus());
+            throw new TransferException("One or both cards are not active.");
+        }
+
+        if (fromCard.getBalance().compareTo(amount) < 0) {
+            log.warnf("card.transfer failed: insufficient balance user=%s fromId=%d", MaskUtil.maskEmail(email), fromId);
+            throw new TransferException("Insufficient balance.");
+        }
     }
 
     private String maskedNumber(Card card) {
