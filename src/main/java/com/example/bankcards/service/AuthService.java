@@ -6,6 +6,7 @@ import com.example.bankcards.entity.User;
 import com.example.bankcards.exception.InvalidRefreshTokenException;
 import com.example.bankcards.security.JwtManager;
 import com.example.bankcards.security.UserService;
+import com.example.bankcards.util.MaskUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.jbosslog.JBossLog;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -28,7 +29,7 @@ public class AuthService {
 
     @Transactional
     public TokenResponse register(RegistrationRequest registrationRequest) {
-        log.infof("auth.register attempt email=%s", maskEmail(registrationRequest.email()));
+        log.infof("auth.register attempt email=%s", MaskUtil.maskEmail(registrationRequest.email()));
 
         User user = userService.createUser(registrationRequest);
         String jwt = jwtManager.generateToken(user);
@@ -44,12 +45,12 @@ public class AuthService {
     @Transactional
     public TokenResponse login(AuthRequest authRequest) {
         String email = authRequest.email();
-        log.infof("auth.login attempt email=%s", maskEmail(email));
+        log.infof("auth.login attempt email=%s", MaskUtil.maskEmail(email));
 
         try {
             authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(email, authRequest.password()));
         } catch (AuthenticationException ex) {
-            log.warnf(ex, "auth.login failed email=%s", maskEmail(email));
+            log.warnf(ex, "auth.login failed email=%s", MaskUtil.maskEmail(email));
             throw ex;
         }
 
@@ -65,7 +66,7 @@ public class AuthService {
     @Transactional
     public TokenResponse refresh(RefreshRequest refreshRequest) {
         String raw = refreshRequest.refreshToken();
-        log.infof("auth.refresh attempt token=%s", maskToken(raw));
+        log.infof("auth.refresh attempt token=%s", MaskUtil.maskToken(raw));
 
         UUID uuidToken;
         try {
@@ -106,32 +107,6 @@ public class AuthService {
                 user.getLastName(),
                 user.getRoles().stream().map(Role::getName).toList()
         );
-    }
-
-    private static String maskEmail(String email) {
-        if (email == null || email.isBlank()) return "<empty>";
-        int at = email.indexOf('@');
-        if (at <= 0) return "***";
-
-        String local = email.substring(0, at);
-        String domain = email.substring(at + 1);
-
-        String localMasked = local.length() <= 2
-                ? local.charAt(0) + "***"
-                : local.substring(0, 2) + "***";
-
-        int dot = domain.lastIndexOf('.');
-        String domainMasked = (dot > 1)
-                ? domain.charAt(0) + "***" + domain.substring(dot)
-                : domain.charAt(0) + "***";
-
-        return localMasked + "@" + domainMasked;
-    }
-
-    private static String maskToken(String token) {
-        if (token == null || token.isBlank()) return "<empty>";
-        String t = token.trim();
-        return (t.length() >= 8) ? (t.substring(0, 8) + "…") : "***";
     }
 
 }
